@@ -1,0 +1,261 @@
+{
+  "generated_at": "2026-12-18T15:31:23",
+  "dataset": {
+    "feature_window": "2010-12-01 .. 2011-09-30",
+    "label_window": "2011-10-01 .. 2011-12-09",
+    "customers": 3613,
+    "features": 26,
+    "repeaters": 1838,
+    "base_rate": 0.5087,
+    "target": "will_repeat",
+    "target_definition": "1 if the customer placed at least one sale line between 2011-10-01 and 2011-12-09, else 0",
+    "excluded": {
+      "guest_customers": "customer_key with is_identified = 0 (no customer id in the file)",
+      "first_time_buyers_in_label_window": "customers with no history before 2011-10-01"
+    }
+  },
+  "split": {
+    "train": 2890,
+    "test": 723,
+    "test_size": 0.2,
+    "stratified": true,
+    "random_state": 42
+  },
+  "no_skill_floor": {
+    "roc_auc": 0.5,
+    "average_precision": 0.5087
+  },
+  "candidates": [
+    {
+      "model": "baseline_logreg",
+      "role": "baseline",
+      "search": "grid",
+      "combinations_tried": 32,
+      "best_params": {
+        "model__C": 0.1,
+        "model__class_weight": "balanced",
+        "select__k": "all"
+      },
+      "cv_roc_auc_mean": 0.7491,
+      "cv_roc_auc_std": 0.0142,
+      "cv_average_precision_mean": 0.7807,
+      "features_kept": 34,
+      "features_before_selection": 34
+    },
+    {
+      "model": "random_forest",
+      "role": "ensemble",
+      "search": "randomized",
+      "combinations_tried": 20,
+      "best_params": {
+        "select__k": "all",
+        "model__n_estimators": 400,
+        "model__min_samples_leaf": 2,
+        "model__max_features": "sqrt",
+        "model__max_depth": 6,
+        "model__class_weight": null
+      },
+      "cv_roc_auc_mean": 0.7565,
+      "cv_roc_auc_std": 0.0148,
+      "cv_average_precision_mean": 0.7852,
+      "features_kept": 34,
+      "features_before_selection": 34
+    },
+    {
+      "model": "xgboost",
+      "role": "ensemble",
+      "search": "randomized",
+      "combinations_tried": 20,
+      "best_params": {
+        "select__k": "all",
+        "model__subsample": 0.85,
+        "model__reg_lambda": 1.0,
+        "model__n_estimators": 200,
+        "model__min_child_weight": 1,
+        "model__max_depth": 2,
+        "model__learning_rate": 0.05,
+        "model__colsample_bytree": 0.8
+      },
+      "cv_roc_auc_mean": 0.7566,
+      "cv_roc_auc_std": 0.0135,
+      "cv_average_precision_mean": 0.7859,
+      "features_kept": 34,
+      "features_before_selection": 34
+    }
+  ],
+  "preprocessing": {
+    "pipeline": "ColumnTransformer(impute median -> winsorize p1/p99 -> [log1p + scale for the linear model]; one-hot for country_group) -> SelectKBest(f_classif, k tuned) -> estimator",
+    "fitted_on": "training folds only (inside GridSearchCV / RandomizedSearchCV)",
+    "selected_features": [
+      "active_months",
+      "tenure_days",
+      "total_lines",
+      "frequency_orders",
+      "distinct_products",
+      "avg_gap_days",
+      "recency_days",
+      "monetary",
+      "total_units",
+      "orders_last_30d",
+      "revenue_last_60d",
+      "has_return",
+      "revenue_last_30d",
+      "orders_per_month",
+      "returns_count",
+      "returns_value",
+      "avg_basket_lines",
+      "avg_unit_price",
+      "share_spend_60d",
+      "overdue_ratio",
+      "avg_order_value",
+      "momentum_30d",
+      "country_group_Other",
+      "avg_hour",
+      "country_group_Belgium",
+      "country_group_Portugal",
+      "country_group_United Kingdom",
+      "country_group_Switzerland",
+      "country_group_France",
+      "country_group_Norway",
+      "country_group_Spain",
+      "weekend_share",
+      "return_rate",
+      "country_group_Germany"
+    ]
+  },
+  "winner": "xgboost",
+  "winner_threshold": 0.3518,
+  "winner_repeated_cv": {
+    "splits": "5x2",
+    "roc_auc_mean": 0.7548,
+    "roc_auc_std": 0.0125
+  },
+  "test_metrics": {
+    "threshold": 0.3518,
+    "roc_auc": 0.7624,
+    "average_precision": 0.7901,
+    "accuracy": 0.6611,
+    "precision": 0.6242,
+    "recall": 0.8397,
+    "f1": 0.7161,
+    "brier": 0.1976,
+    "log_loss": 0.5734,
+    "confusion": {
+      "tn": 169,
+      "fp": 186,
+      "fn": 59,
+      "tp": 309
+    },
+    "capture_top_10pct": 0.1875,
+    "capture_top_20pct": 0.3424,
+    "lift_top_10pct": 1.88,
+    "base_rate": 0.509
+  },
+  "test_metrics_at_0_5": {
+    "threshold": 0.5,
+    "roc_auc": 0.7624,
+    "average_precision": 0.7901,
+    "accuracy": 0.6874,
+    "precision": 0.7247,
+    "recall": 0.6223,
+    "f1": 0.6696,
+    "brier": 0.1976,
+    "log_loss": 0.5734,
+    "confusion": {
+      "tn": 268,
+      "fp": 87,
+      "fn": 139,
+      "tp": 229
+    },
+    "capture_top_10pct": 0.1875,
+    "capture_top_20pct": 0.3424,
+    "lift_top_10pct": 1.88,
+    "base_rate": 0.509
+  },
+  "top_shap_features": [
+    {
+      "feature": "total_lines",
+      "mean_abs_shap": 0.23549999296665192
+    },
+    {
+      "feature": "frequency_orders",
+      "mean_abs_shap": 0.21549999713897705
+    },
+    {
+      "feature": "active_months",
+      "mean_abs_shap": 0.2093999981880188
+    },
+    {
+      "feature": "recency_days",
+      "mean_abs_shap": 0.14640000462532043
+    },
+    {
+      "feature": "avg_order_value",
+      "mean_abs_shap": 0.12839999794960022
+    },
+    {
+      "feature": "avg_gap_days",
+      "mean_abs_shap": 0.11089999973773956
+    },
+    {
+      "feature": "distinct_products",
+      "mean_abs_shap": 0.08089999854564667
+    },
+    {
+      "feature": "return_rate",
+      "mean_abs_shap": 0.07689999788999557
+    },
+    {
+      "feature": "revenue_last_60d",
+      "mean_abs_shap": 0.07010000199079514
+    },
+    {
+      "feature": "overdue_ratio",
+      "mean_abs_shap": 0.06710000336170197
+    }
+  ],
+  "local_explanations": [
+    {
+      "tag": "highest_risk",
+      "figure": "12_shap_local_highest_risk.png",
+      "drivers": [
+        {
+          "feature": "active_months",
+          "value": 8.0,
+          "shap": 0.8468123078346252
+        },
+        {
+          "feature": "tenure_days",
+          "value": 290.0,
+          "shap": 0.6442066431045532
+        },
+        {
+          "feature": "distinct_products",
+          "value": 223.0,
+          "shap": 0.6156905293464661
+        },
+        {
+          "feature": "frequency_orders",
+          "value": 16.0,
+          "shap": 0.5709252953529358
+        },
+        {
+          "feature": "total_lines",
+          "value": 496.0,
+          "shap": 0.5621984601020813
+        },
+        {
+          "feature": "avg_gap_days",
+          "value": 19.333333333333332,
+          "shap": 0.31064388155937195
+        }
+      ]
+    }
+  ],
+  "artifacts": {
+    "model": "models/best_model.joblib",
+    "comparison": "reports/model_comparison.csv",
+    "shap_importance": "reports/shap_importance.csv"
+  },
+  "runtime_seconds": 136.2
+}
